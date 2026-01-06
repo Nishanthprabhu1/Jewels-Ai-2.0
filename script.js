@@ -10,7 +10,7 @@ const UPLOAD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby96W9Mf1fvsf
 const DRIVE_FOLDERS = {
   earrings: "1ySHR6Id5RxVj16-lf7NMN9I61RPySY9s",
   chains: "1BHhizdJ4MDfrqITTkynshEL9D0b1MY-J",
-  rings: "1sEfn9-WNEEnA_Znny0ZSjdHzSooBT2MY",
+  rings: "1iB1qgTE-Yl7w-CVsegecniD_DzklQk90",
   bangles: "1KPG8IBRVvbZnNvl-oklPYWz33o3BM6EM"
 };
 
