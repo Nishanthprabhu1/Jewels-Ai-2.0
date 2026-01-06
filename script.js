@@ -1,4 +1,4 @@
-/* script.js - Jewels-Ai Atelier: Snug Fit Update */
+/* script.js - Jewels-Ai Atelier: Aggressive Size Reduction */
 
 /* --- CONFIGURATION --- */
 const API_KEY = "AIzaSyAXG3iG2oQjUA_BpnO8dK8y-MHJ7HLrhyE"; 
@@ -6,7 +6,7 @@ const API_KEY = "AIzaSyAXG3iG2oQjUA_BpnO8dK8y-MHJ7HLrhyE";
 // YOUR DEPLOYED GOOGLE APPS SCRIPT URL (Lead Gen)
 const UPLOAD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby96W9Mf1fvsfdp7dpzRCEiQEvFEg3ZiSa-iEnYgbr4Zu2bC7IcQVMTxudp4QDofAg3/exec";
 
-// FOLDER IDs
+// FOLDER IDs (Preserved)
 const DRIVE_FOLDERS = {
   earrings: "1ySHR6Id5RxVj16-lf7NMN9I61RPySY9s",
   chains: "1BHhizdJ4MDfrqITTkynshEL9D0b1MY-J",
@@ -205,7 +205,7 @@ hands.onResults((results) => {
       const w = canvasElement.width;
       const h = canvasElement.height;
 
-      // 1. RENDER RING (SNUG FIT)
+      // 1. RENDER RING (SCALING REDUCED)
       if (ringImg && ringImg.complete) {
           const mcp = { x: lm[13].x * w, y: lm[13].y * h };
           const pip = { x: lm[14].x * w, y: lm[14].y * h };
@@ -213,19 +213,19 @@ hands.onResults((results) => {
           const angle = calculateAngle(mcp, pip);
           const dist = Math.hypot(pip.x - mcp.x, pip.y - mcp.y);
           
-          // SCALING: Set to 1.0 (exact bone length matching) to prevent floating effect
-          const rWidth = dist * 1.0; 
+          // NEW SCALING: 0.7 (Very Snug)
+          const rWidth = dist * 0.7; 
           const rHeight = (ringImg.height / ringImg.width) * rWidth;
 
           canvasCtx.save();
           canvasCtx.translate(mcp.x, mcp.y);
           canvasCtx.rotate(angle - (Math.PI / 2)); 
-          // Offset Y slightly to center it better on the phalanx
-          canvasCtx.drawImage(ringImg, -rWidth/2, dist * 0.1, rWidth, rHeight);
+          // Adjust position slightly down the finger to sit on the phalanx properly
+          canvasCtx.drawImage(ringImg, -rWidth/2, dist * 0.15, rWidth, rHeight);
           canvasCtx.restore();
       }
 
-      // 2. RENDER BANGLE (WRIST FIT)
+      // 2. RENDER BANGLE (SCALING REDUCED)
       if (bangleImg && bangleImg.complete) {
           const wrist = { x: lm[0].x * w, y: lm[0].y * h };
           const middleMcp = { x: lm[9].x * w, y: lm[9].y * h };
@@ -235,14 +235,13 @@ hands.onResults((results) => {
           
           const wristRef = Math.hypot(wrist.x - pinkyMcp.x, wrist.y - pinkyMcp.y);
           
-          // SCALING: Reduced to 1.5 to stop it looking like a long bar
-          const bWidth = wristRef * 1.5; 
+          // NEW SCALING: 1.1 (Significantly smaller)
+          const bWidth = wristRef * 1.1; 
           const bHeight = (bangleImg.height / bangleImg.width) * bWidth;
 
           canvasCtx.save();
           canvasCtx.translate(wrist.x, wrist.y);
           canvasCtx.rotate(armAngle - (Math.PI / 2));
-          // Draw image centered on wrist
           canvasCtx.drawImage(bangleImg, -bWidth/2, -bHeight/2, bWidth, bHeight);
           canvasCtx.restore();
       }
@@ -296,8 +295,8 @@ faceMesh.onResults((results) => {
       canvasCtx.drawImage(earringImg, rightEar.x - ew/2, rightEar.y, ew, eh);
     }
     if (necklaceImg && necklaceImg.complete) {
-      // SCALING: Reduced to 1.0 for a more realistic neck fit
-      let nw = earDist * 1.0; 
+      // NEW SCALING: 0.85 (Smaller fit)
+      let nw = earDist * 0.85; 
       let nh = (necklaceImg.height/necklaceImg.width) * nw;
       canvasCtx.drawImage(necklaceImg, neck.x - nw/2, neck.y + (earDist*0.2), nw, nh);
     }
