@@ -6,7 +6,7 @@ const API_KEY = "AIzaSyAXG3iG2oQjUA_BpnO8dK8y-MHJ7HLrhyE";
 // YOUR DEPLOYED GOOGLE APPS SCRIPT URL (Lead Gen)
 const UPLOAD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby96W9Mf1fvsfdp7dpzRCEiQEvFEg3ZiSa-iEnYgbr4Zu2bC7IcQVMTxudp4QDofAg3/exec";
 
-// FOLDER IDs
+// FOLDER IDs (Updated based on your latest input)
 const DRIVE_FOLDERS = {
   earrings: "1ySHR6Id5RxVj16-lf7NMN9I61RPySY9s",
   chains: "1BHhizdJ4MDfrqITTkynshEL9D0b1MY-J",
@@ -205,7 +205,7 @@ hands.onResults((results) => {
       const w = canvasElement.width;
       const h = canvasElement.height;
 
-      // 1. RENDER RING (SCALED DOWN)
+      // 1. RENDER RING (REDUCED SIZE)
       if (ringImg && ringImg.complete) {
           const mcp = { x: lm[13].x * w, y: lm[13].y * h };
           const pip = { x: lm[14].x * w, y: lm[14].y * h };
@@ -213,8 +213,8 @@ hands.onResults((results) => {
           const angle = calculateAngle(mcp, pip);
           const dist = Math.hypot(pip.x - mcp.x, pip.y - mcp.y);
           
-          // REDUCED SIZE: 1.4 (was 1.8)
-          const rWidth = dist * 1.4; 
+          // REDUCED SIZE: 1.15 (was 1.4)
+          const rWidth = dist * 1.15; 
           const rHeight = (ringImg.height / ringImg.width) * rWidth;
 
           canvasCtx.save();
@@ -224,7 +224,7 @@ hands.onResults((results) => {
           canvasCtx.restore();
       }
 
-      // 2. RENDER BANGLE (SCALED DOWN)
+      // 2. RENDER BANGLE (REDUCED SIZE)
       if (bangleImg && bangleImg.complete) {
           const wrist = { x: lm[0].x * w, y: lm[0].y * h };
           const middleMcp = { x: lm[9].x * w, y: lm[9].y * h };
@@ -234,8 +234,8 @@ hands.onResults((results) => {
           
           const wristRef = Math.hypot(wrist.x - pinkyMcp.x, wrist.y - pinkyMcp.y);
           
-          // REDUCED SIZE: 2.2 (was 2.8)
-          const bWidth = wristRef * 2.2; 
+          // REDUCED SIZE: 1.8 (was 2.2)
+          const bWidth = wristRef * 1.8; 
           const bHeight = (bangleImg.height / bangleImg.width) * bWidth;
 
           canvasCtx.save();
@@ -294,8 +294,8 @@ faceMesh.onResults((results) => {
       canvasCtx.drawImage(earringImg, rightEar.x - ew/2, rightEar.y, ew, eh);
     }
     if (necklaceImg && necklaceImg.complete) {
-      // REDUCED SIZE: 1.3 (was 1.6)
-      let nw = earDist * 1.3; 
+      // REDUCED SIZE: 1.1 (was 1.3)
+      let nw = earDist * 1.1; 
       let nh = (necklaceImg.height/necklaceImg.width) * nw;
       canvasCtx.drawImage(necklaceImg, neck.x - nw/2, neck.y + (earDist*0.2), nw, nh);
     }
