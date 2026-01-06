@@ -6,12 +6,12 @@ const API_KEY = "AIzaSyAXG3iG2oQjUA_BpnO8dK8y-MHJ7HLrhyE";
 // YOUR DEPLOYED GOOGLE APPS SCRIPT URL (Lead Gen)
 const UPLOAD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby96W9Mf1fvsfdp7dpzRCEiQEvFEg3ZiSa-iEnYgbr4Zu2bC7IcQVMTxudp4QDofAg3/exec";
 
-// UPDATED FOLDER IDs AS REQUESTED
+// FOLDER IDs
 const DRIVE_FOLDERS = {
   earrings: "1ySHR6Id5RxVj16-lf7NMN9I61RPySY9s",
   chains: "1BHhizdJ4MDfrqITTkynshEL9D0b1MY-J",
-  rings: "1iB1qgTE-Yl7w-CVsegecniD_DzklQk90",
-  bangles: "1d2b7I8XlhIEb8S_eXnRFBEaNYSwngnba"
+  rings: "1sEfn9-WNEEnA_Znny0ZSjdHzSooBT2MY",
+  bangles: "1KPG8IBRVvbZnNvl-oklPYWz33o3BM6EM"
 };
 
 /* Asset Cache */
@@ -196,9 +196,7 @@ hands.onResults((results) => {
   isProcessingHand = false; 
   const hasHand = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
   
-  // NOTE: We do NOT clear canvas here, we draw ON TOP of the face mesh (if it exists)
   canvasCtx.save();
-  // We need to match the mirroring
   canvasCtx.translate(canvasElement.width, 0);
   canvasCtx.scale(-1, 1);
 
@@ -207,8 +205,7 @@ hands.onResults((results) => {
       const w = canvasElement.width;
       const h = canvasElement.height;
 
-      // 1. RENDER RING
-      // Ring Finger: MCP (13) to PIP (14)
+      // 1. RENDER RING (SCALED DOWN)
       if (ringImg && ringImg.complete) {
           const mcp = { x: lm[13].x * w, y: lm[13].y * h };
           const pip = { x: lm[14].x * w, y: lm[14].y * h };
@@ -216,37 +213,34 @@ hands.onResults((results) => {
           const angle = calculateAngle(mcp, pip);
           const dist = Math.hypot(pip.x - mcp.x, pip.y - mcp.y);
           
-          // Width based on finger segment length
-          const rWidth = dist * 1.8; 
+          // REDUCED SIZE: 1.4 (was 1.8)
+          const rWidth = dist * 1.4; 
           const rHeight = (ringImg.height / ringImg.width) * rWidth;
 
           canvasCtx.save();
           canvasCtx.translate(mcp.x, mcp.y);
-          canvasCtx.rotate(angle - (Math.PI / 2)); // Adjust rotation
+          canvasCtx.rotate(angle - (Math.PI / 2)); 
           canvasCtx.drawImage(ringImg, -rWidth/2, 0, rWidth, rHeight);
           canvasCtx.restore();
       }
 
-      // 2. RENDER BANGLE
-      // Wrist (0). Direction approximated by Wrist(0) -> Middle Finger(9)
+      // 2. RENDER BANGLE (SCALED DOWN)
       if (bangleImg && bangleImg.complete) {
           const wrist = { x: lm[0].x * w, y: lm[0].y * h };
           const middleMcp = { x: lm[9].x * w, y: lm[9].y * h };
           const pinkyMcp = { x: lm[17].x * w, y: lm[17].y * h };
           
-          // Angle based on arm direction
           const armAngle = calculateAngle(wrist, middleMcp);
           
-          // Width estimation: Distance from wrist to pinky knuckle gives approximate wrist thickness reference
           const wristRef = Math.hypot(wrist.x - pinkyMcp.x, wrist.y - pinkyMcp.y);
-          const bWidth = wristRef * 2.8; 
+          
+          // REDUCED SIZE: 2.2 (was 2.8)
+          const bWidth = wristRef * 2.2; 
           const bHeight = (bangleImg.height / bangleImg.width) * bWidth;
 
           canvasCtx.save();
           canvasCtx.translate(wrist.x, wrist.y);
-          // Offset bangle slightly up the arm (away from fingers)
           canvasCtx.rotate(armAngle - (Math.PI / 2));
-          // Draw slightly 'below' the wrist point (visually 'up' the arm in this rotation)
           canvasCtx.drawImage(bangleImg, -bWidth/2, -bHeight/2, bWidth, bHeight);
           canvasCtx.restore();
       }
@@ -281,7 +275,6 @@ faceMesh.onResults((results) => {
   canvasElement.width = videoElement.videoWidth;
   canvasElement.height = videoElement.videoHeight;
   
-  // Clear canvas only once per frame (in face loop, assuming face runs first or we just clear here)
   canvasCtx.save();
   canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
   canvasCtx.translate(canvasElement.width, 0);
@@ -301,7 +294,8 @@ faceMesh.onResults((results) => {
       canvasCtx.drawImage(earringImg, rightEar.x - ew/2, rightEar.y, ew, eh);
     }
     if (necklaceImg && necklaceImg.complete) {
-      let nw = earDist * 1.6; // Made chains slightly larger
+      // REDUCED SIZE: 1.3 (was 1.6)
+      let nw = earDist * 1.3; 
       let nh = (necklaceImg.height/necklaceImg.width) * nw;
       canvasCtx.drawImage(necklaceImg, neck.x - nw/2, neck.y + (earDist*0.2), nw, nh);
     }
@@ -319,9 +313,7 @@ async function startCameraFast() {
 
 async function detectLoop() {
     if (videoElement.readyState >= 2) {
-        // Run Face first to clear canvas and draw face items
         if (!isProcessingFace) { isProcessingFace = true; await faceMesh.send({image: videoElement}); }
-        // Run Hands second to draw on top
         if (!isProcessingHand) { isProcessingHand = true; await hands.send({image: videoElement}); }
     }
     requestAnimationFrame(detectLoop);
@@ -353,7 +345,6 @@ function navigateJewelry(dir) {
 async function selectJewelryType(type) {
   currentType = type;
   
-  // Clear others to avoid clutter
   if(type !== 'earrings') earringImg = null;
   if(type !== 'chains') necklaceImg = null;
   if(type !== 'rings') ringImg = null;
